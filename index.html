@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poker 30-day trainer</title>
+<meta name="claude:search" content="A 30-day No-Limit Hold'em training app for soft home games full of limpers and calling stations: a 24-question skill test that rates your level, a 45-minute daily session timer with recall, learn, drill and journal blocks, built-in limper, pot-odds and outs drills, a coaching library with lessons and hand reviews, and a bankroll calculator for cash games and tournaments. Looks like a green felt poker table with playing cards. Also a poker study plan, bankroll management tool and daily practice routine.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b3a28;--felt:#11503a;--felt2:#0e4632;--line:rgba(255,255,255,.16);--ink:#f5f2e9;--mute:#c4d6ca;--paper:#fffdf7;--pink:#17201b;--pmute:#5a6b61;--red:#e5383b;--redd:#b8262a;--sky:#8cc8f0;--mint:#9fdcb9;--gold:#f6cf5c}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,system-ui,sans-serif;line-height:1.08;margin:0;font-weight:700}
+h1{font-size:clamp(30px,4.4vw,46px)}
+h2{font-size:clamp(24px,3vw,34px)}
+h3{font-size:19px}
+p{margin:0 0 .7em}
+a{color:inherit}
+button,select,input,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:0;padding:10px 18px;font-weight:600;background:var(--paper);color:var(--pink)}
+button.red{background:var(--red);color:#fff}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{min-height:44px;border-radius:10px;border:1.5px solid #c9d3cc;background:#fff;color:var(--pink);padding:8px 12px;width:100%}
+textarea{min-height:76px;resize:vertical}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--bg);border-bottom:1px solid var(--line);position:relative;z-index:2}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding-block:18px 10px}
+.top h1{font-size:clamp(24px,3vw,32px);display:flex;align-items:center;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;font-size:14px}
+.chip{background:rgba(255,255,255,.1);border-radius:99px;padding:4px 12px;white-space:nowrap}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px}
+nav a{flex:none;text-decoration:none;padding:9px 16px;border-radius:99px;font-weight:600;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--paper);color:var(--pink)}
+main section{padding-block:clamp(22px,3.5vw,48px)}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+.paper{background:var(--paper);color:var(--pink);border-radius:16px;padding:clamp(18px,2.6vw,30px)}
+.paper .muted{color:var(--pmute)}
+.grid2{display:grid;gap:clamp(18px,3vw,40px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.grid2{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+/* timer */
+.timer{display:flex;flex-direction:column;align-items:center;gap:18px}
+.ring{position:relative;width:min(100%,380px);aspect-ratio:1}
+.ring svg{width:100%;height:100%;display:block}
+.ring circle{fill:none;stroke-width:15}
+.ring .seg{opacity:.2}
+.ring .tbl{fill:var(--felt);stroke:none}
+.rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px}
+.rc b{font:700 clamp(52px,9vw,76px)/1 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.rc .bn{font:600 20px Outfit,Inter,sans-serif}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.ctl button{min-width:110px}
+.legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;max-width:460px}
+.legend div{border-top:5px solid;padding-top:6px;font-size:14px;line-height:1.3}
+.legend div.on{font-weight:700}
+.legend span{display:block;color:var(--mute)}
+/* day card */
+.dayhead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:14px}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;background:#e7efe9;color:#1d4d37}
+.tag.focus{background:var(--red);color:#fff}
+.blocks{display:grid;gap:10px;margin-top:6px}
+.blk{border-radius:12px;padding:12px 14px 10px;border-left:6px solid;background:#f1f4ef}
+.blk.on{background:#fff6d8;box-shadow:0 0 0 2px var(--gold) inset}
+.blk h3{font-size:16px;display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}
+.blk p{margin:0 0 .4em}
+.jform{display:grid;gap:10px;margin-top:16px}
+.strip{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:6px;margin-top:22px}
+.strip button{min-height:40px;padding:0;border-radius:8px;background:rgba(255,255,255,.1);color:var(--ink);font-size:14px;position:relative}
+.strip button.done{background:var(--mint);color:#0b3a28}
+.strip button.cur{box-shadow:0 0 0 3px var(--gold)}
+.strip button.f::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--red)}
+@media(max-width:560px){.strip{grid-template-columns:repeat(10,minmax(0,1fr))}}
+.banner{background:var(--red);color:#fff;border-radius:14px;padding:14px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:20px}
+.banner a{background:#fff;color:var(--redd);border-radius:10px;padding:9px 16px;font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+/* playing cards */
+.cards{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 12px}
+.cards .lbl{font-size:13px;font-weight:600;width:100%;margin-bottom:-2px}
+.pc{width:54px;height:76px;border-radius:8px;background:#fff;color:#1a1a1a;border:1px solid #cfd6d0;box-shadow:0 3px 0 rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 22px/1 Outfit,Inter,sans-serif}
+.pc i{font-style:normal;font-size:24px;margin-top:2px}
+.pc.r{color:#d0262b}
+.pc.big{width:76px;height:106px;font-size:30px}.pc.big i{font-size:34px}
+/* quiz */
+.qwrap{max-width:820px;margin:0 auto}
+.qmeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;margin-bottom:10px}
+.prog{height:8px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.prog i{display:block;height:100%;background:var(--gold)}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opts button{text-align:left;background:#eef2ee;color:var(--pink);font-weight:500;border:2px solid transparent}
+.opts button.ok{background:#d9f3e3;border-color:#1f8a52}
+.opts button.no{background:#fde2e2;border-color:var(--red)}
+.fb{margin-top:14px;border-radius:12px;padding:14px 16px;background:#f3f1e6}
+.fb b{display:block;margin-bottom:4px}
+.bars{display:grid;gap:12px;margin:18px 0}
+.bar{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3.4em;gap:12px;align-items:center;font-size:15px}
+.bar .tr{height:18px;background:#e4e9e5;border-radius:6px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:#1d6b47}
+.bar.weak .tr i{background:var(--red)}
+.bar em{font-style:normal;font-weight:700;text-align:right}
+.level{font:700 clamp(30px,4vw,44px)/1.05 Outfit,Inter,sans-serif;margin:4px 0 10px}
+/* drills */
+.dtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.dtabs button{background:rgba(255,255,255,.1);color:var(--ink)}
+.dtabs button[aria-pressed=true]{background:var(--paper);color:var(--pink)}
+.dstage{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.dstage{grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)}}
+.big2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.big2 button{min-height:60px;font-size:18px;background:#e6ece7;color:var(--pink)}
+.big2 button:disabled{opacity:.4}
+.big2 button.ok{background:#1f8a52;color:#fff;opacity:1}
+.big2 button.no{background:var(--red);color:#fff;opacity:1}
+.seat{font:700 26px Outfit,Inter,sans-serif}
+.stat{font:700 44px/1 Outfit,Inter,sans-serif}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stats div{background:rgba(255,255,255,.08);border-radius:12px;padding:14px}
+.stats span{display:block;font-size:14px;color:var(--mute)}
+/* bankroll */
+.form3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:16px 0 4px}
+.fmts{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);margin-top:22px}
+@media(min-width:880px){.fmts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:14px 0 18px}
+.kv span{display:block;font-size:14px;color:var(--pmute)}
+.kv b{font:700 26px/1.15 Outfit,Inter,sans-serif}
+.kv .hot b{color:var(--redd)}
+.scale{position:relative;height:86px;margin:24px 0 8px}
+.scale .z{position:absolute;top:34px;height:14px}
+.scale .mk{position:absolute;top:0;height:52px;border-left:2px solid var(--pink);font-size:13px;line-height:1.2;padding-left:6px;white-space:nowrap}
+.scale .mk.rt{border-left:0;border-right:2px solid var(--pink);padding:0 6px 0 0;transform:translateX(-100%);text-align:right}
+.scale .you{position:absolute;top:52px;width:28px;height:28px;border-radius:50%;background:var(--red);border:4px dashed #fff;transform:translateX(-50%);box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.rules{counter-reset:r;list-style:none;padding:0;margin:14px 0;display:grid;gap:10px}
+.rules li{counter-increment:r;display:grid;grid-template-columns:2em minmax(0,1fr);gap:8px}
+.rules li::before{content:counter(r);font:700 18px Outfit,Inter,sans-serif;color:var(--red)}
+.note{border-left:4px solid var(--gold);padding:6px 0 6px 14px;margin:16px 0;color:var(--mute)}
+/* plan */
+.week{margin-bottom:26px}
+.week h3{margin-bottom:10px}
+.days{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.days button{text-align:left;background:rgba(255,255,255,.08);color:var(--ink);font-weight:500;display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:8px;align-items:center}
+.days button b{font:700 18px Outfit,Inter,sans-serif}
+.days button.done{background:rgba(159,220,185,.22)}
+.days small{font-size:13px;color:var(--mute)}
+.jl{display:grid;gap:10px}
+.jl article{background:rgba(255,255,255,.08);border-radius:12px;padding:12px 16px}
+.jl h3{font-size:16px;margin-bottom:4px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--paper);color:var(--pink);padding:12px 18px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-weight:600;z-index:9;display:none;max-width:calc(100% - 32px)}
+.toast.show{display:block}
+.libh{font-size:24px;margin:30px 0 12px}
+details.art{background:var(--paper);color:var(--pink);border-radius:14px;margin-bottom:10px}
+details.art summary{cursor:pointer;padding:16px 20px;font:700 19px/1.25 Outfit,Inter,sans-serif;list-style:none;display:flex;flex-direction:column;gap:2px;min-height:44px}
+details.art summary::-webkit-details-marker{display:none}
+details.art summary span{font:400 14px Inter,sans-serif;color:var(--pmute)}
+details.art summary::after{content:"Read";align-self:flex-start;font:600 13px Inter,sans-serif;color:var(--redd);margin-top:4px}
+details.art[open] summary::after{content:"Close"}
+details.art>div{padding:0 20px 20px;max-width:74ch}
+details.art .muted{color:var(--pmute)}
+details.art h4{font:700 17px Outfit,Inter,sans-serif;margin:1.1em 0 .3em}
+details.art ul,details.art ol{padding-left:1.3em;margin:0 0 .7em}
+details.art li{margin-bottom:.35em}
+details.art .cards .pc{width:44px;height:62px;font-size:18px}
+details.art .cards .pc i{font-size:19px}
+table.mini{border-collapse:collapse;margin:6px 0 12px;font-size:15px}
+table.mini th,table.mini td{border-bottom:1px solid #dfe5e0;padding:6px 14px 6px 0;text-align:left}
+.links{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.links a{display:block;text-decoration:none;background:rgba(255,255,255,.08);border-radius:12px;padding:14px 16px}
+.links a:hover{background:rgba(255,255,255,.14)}
+.links span{display:block;font-size:14px;color:var(--mute);margin-top:3px}
+.books{padding-left:1.2em;max-width:74ch}.books li{margin-bottom:.5em}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.prog i{transition:width .3s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <h1>Poker 30-day trainer</h1>
+      <div class="chips" id="chips"><span class="chip">Loading…</span></div>
+    </div>
+    <nav id="nav" aria-label="Sections">
+      <a href="#today">Today</a>
+      <a href="#test">Skill test</a>
+      <a href="#drills">Drills</a>
+      <a href="#bankroll">Bankroll rules</a>
+      <a href="#plan">Plan &amp; journal</a>
+      <a href="#library">Library</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- TODAY -->
+<section id="v-today" class="band">
+  <div class="wrap">
+    <div class="banner" id="startBanner" hidden>
+      <div><b>Start here:</b> take the 24-question skill test. It sets your level and marks which days of the plan to treat as priority.</div>
+      <a href="#test">Take the test</a>
+    </div>
+    <div class="grid2">
+      <div class="timer">
+        <div class="ring">
+          <svg viewBox="0 0 200 200" role="img" aria-label="45-minute session timer">
+            <circle class="tbl" cx="100" cy="100" r="74"/>
+            <g id="ringSegs" transform="rotate(-90 100 100)"></g>
+          </svg>
+          <div class="rc">
+            <span class="bn" id="tBlock">Recall</span>
+            <b id="tTime">05:00</b>
+            <span class="muted small" id="tTotal">45:00 left in session</span>
+          </div>
+        </div>
+        <div class="ctl">
+          <button class="red" id="tGo">Start</button>
+          <button class="ghost" id="tSkip">Next block</button>
+          <button class="ghost" id="tReset">Reset</button>
+        </div>
+        <div class="legend" id="legend"></div>
+        <p class="muted small" style="text-align:center;max-width:440px">A chime sounds at the end of each block. The timer keeps running if you switch tabs.</p>
+      </div>
+      <div class="paper" id="dayCard"></div>
+    </div>
+    <div class="strip" id="strip" aria-label="Choose a day"></div>
+  </div>
+</section>
+
+<!-- TEST -->
+<section id="v-test" class="band" hidden>
+  <div class="wrap qwrap" id="quiz"></div>
+</section>
+
+<!-- DRILLS -->
+<section id="v-drills" class="band" hidden>
+  <div class="wrap">
+    <h2 style="margin-bottom:6px">Drills</h2>
+    <p class="muted">The drill block every day. No money involved: speed and accuracy on the spots that come up most in home games.</p>
+    <div class="dtabs" role="group" aria-label="Choose a drill">
+      <button id="dt-pre" data-d="pre">Vs limpers</button>
+      <button id="dt-odds" data-d="odds">Pot odds</button>
+      <button id="dt-outs" data-d="outs">Outs &amp; equity</button>
+    </div>
+    <div class="dstage">
+      <div class="paper" id="drillCard"></div>
+      <div>
+        <div class="stats" id="drillStats"></div>
+        <div class="note small" id="drillNote"></div>
+        <p class="muted small">Keyboard: press 1–4 to answer, Enter for the next question.</p>
+        <button class="ghost" id="drillReset">Reset this drill's score</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BANKROLL -->
+<section id="v-bankroll" class="band" hidden>
+  <div class="wrap">
+    <h2>Bankroll rules for when your break ends</h2>
+    <p class="muted" style="max-width:68ch">You set these now, while no money is on the line, and you play by them later without renegotiating. Sizes are in buy-ins, so they work in any currency.</p>
+    <div class="form3">
+      <div><label for="br">Bankroll (money set aside only for poker)</label><input id="br" type="number" min="0" step="1" inputmode="decimal"></div>
+      <div><label for="cur">Currency symbol</label><input id="cur" type="text" maxlength="4" placeholder="$, ₹, €"></div>
+      <div><label for="risk">Rule</label><select id="risk"><option value="cons">Conservative (recommended)</option><option value="std">Standard</option></select></div>
+    </div>
+    <div class="fmts" id="fmts"></div>
+    <div class="paper" style="margin-top:22px">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center">
+        <h3 style="font-size:22px">Your return contract</h3>
+        <button id="copyRules" class="red">Copy rules</button>
+      </div>
+      <ol class="rules" id="rules"></ol>
+    </div>
+    <p class="note small">Home games count as cash games: the buy-in is whatever you sit down with. If you play both formats from one bankroll, size each one against the whole bankroll and keep one rule: a losing stretch in either format moves both down. A large-field tournament can run 4–8 hours, so it doesn't fit a 45-minute day. On short days, play cash.</p>
+  </div>
+</section>
+
+<!-- LIBRARY -->
+<section id="v-library" class="band" hidden>
+  <div class="wrap">
+    <h2 style="margin-bottom:6px">Coaching library</h2>
+    <p class="muted" style="max-width:70ch">Full lessons for each part of the plan, hand reviews, and where to keep learning. Everything here is written for loose home games first. Each day's Learn block links to the lesson that goes with it.</p>
+
+    <h3 class="libh">Lessons</h3>
+
+    <details class="art" id="L-br">
+      <summary>Bankroll management: the whole system<span>Why you go broke, and the rules that stop it</span></summary>
+      <div>
+        <p>Your bankroll is money set aside only for poker: money you could lose completely without touching rent, food, savings or anyone else's money. If losing it would hurt your life, it isn't a bankroll and you shouldn't be playing with it.</p>
+        <h4>Count in buy-ins, not money</h4>
+        <p>A buy-in is what you sit down with: 100 big blinds in a cash game, or the entry fee of a tournament. A bankroll of 1,000 is "40 buy-ins" for a game where people sit with 25, and "2 buy-ins" for a game where they sit with 500. The second is gambling, however well you play.</p>
+        <ul>
+          <li><b>Cash and home games:</b> 20–30 buy-ins. Use 30 if you tilt or the game is wild.</li>
+          <li><b>Large tournaments:</b> 100–200 buy-ins. Most of your results come from rare deep runs, so the swings are huge.</li>
+          <li><b>Small sit-and-gos or home tournaments:</b> 50–75 buy-ins.</li>
+        </ul>
+        <h4>Why so many?</h4>
+        <p>Because good decisions still lose. You can get your money in as a 4-to-1 favourite and lose one time in five. String a few of those together in one night and a good player is down 4–5 buy-ins. Over a month, a winning player can easily be down 10–15 buy-ins. The bankroll is there so that a bad stretch costs you some money, not your ability to keep playing.</p>
+        <h4>The ladder</h4>
+        <ul>
+          <li>Play the biggest game your rule allows, and no bigger.</li>
+          <li>Move up only when you have the full count for the next game. A "shot" at a bigger game gets a set budget (2 buy-ins), then you go back down whatever happens.</li>
+          <li>Step down as soon as you drop below the line. No debate, no "one more night".</li>
+        </ul>
+        <h4>Home-game rules (where most leaks are)</h4>
+        <ul>
+          <li><b>Rebuys count.</b> Your stop-loss is 3 buy-ins for the night, including rebuys.</li>
+          <li><b>Bring only your stop-loss in cash.</b> Leave the cards at home. If you can't rebuy, you can't chase.</li>
+          <li><b>Never borrow, never lend at the table.</b> Borrowed money is played scared or played on tilt.</li>
+          <li><b>Watch stakes creep.</b> Straddles, "let's double the blinds", side bets and run-it-twice-for-extra all make the game bigger than its buy-in. If the game grows past your rule, leave.</li>
+          <li><b>Set a leave time</b> before you arrive. Late-night poker is your worst poker.</li>
+        </ul>
+        <h4>Track every session</h4>
+        <p>Date, buy-in, result, hours, tilt score. Honest numbers, including the nights you'd rather forget. People who don't track think they're winning more than they are. The numbers also tell you when to step down.</p>
+      </div>
+    </details>
+
+    <details class="art" id="L-pre">
+      <summary>Preflop against limpers<span>Isolate, limp behind, or fold</span></summary>
+      <div>
+        <p>In loose home games, most hands start with one or more players limping (just calling the big blind). That changes preflop strategy more than anything else.</p>
+        <h4>Never be the first limper</h4>
+        <p>When nobody has entered the pot, raise or fold. An open-limp invites everyone in cheaply and gives you no way to win the pot before the flop.</p>
+        <h4>Isolate with strong hands</h4>
+        <p>With a strong hand behind limpers, raise to about <b>4 big blinds plus 1 for each limper</b>. If your table calls everything, go bigger: 6bb plus 1 per limper. The goal is to play the hand heads-up, in position, against the weakest player, with the best hand. If a 7bb raise still gets four callers, the problem isn't the size: you're raising hands that can't stand a multiway pot.</p>
+        <ul>
+          <li><b>Early seats:</b> 77+, AJ+, KQ, and suited AT+, KJ+, QJ.</li>
+          <li><b>Cutoff and button:</b> add ATo, A9s, KT, QJ, QTs and JTs. Small pairs (22–66) limp behind instead.</li>
+        </ul>
+        <h4>Limp behind with hands that want a cheap multiway flop</h4>
+        <p>Small pairs, suited connectors (54s–T9s) and suited aces (A2s–A9s) win big pots when they hit: sets, straights, flushes. Loose players pay those off. They're poor hands to raise with, because they usually miss and you've built a pot you can't win.</p>
+        <h4>Fold the "trap" hands</h4>
+        <p>Offsuit hands like K9, Q9, J8, A9 and A3, and weak suited kings and queens. They make one pair with a bad kicker, which in a five-way pot is usually second-best and costs you money every time.</p>
+        <h4>From the blinds</h4>
+        <p>Out of position, raise your strong hands bigger (about 5bb plus 1 per limper) and check your option in the big blind with everything else. In the small blind, complete with hands that make strong draws and sets; fold junk.</p>
+        <h4>Stack depth</h4>
+        <p>If your game plays about 50 big blinds deep, an isolation raise to 7–8bb means the pot after the flop is already a big part of everyone's stack. Top pair with a good kicker is then a hand to get all-in with. So isolate with hands that make strong top pairs, not with weak aces.</p>
+      </div>
+    </details>
+
+    <details class="art" id="L-post">
+      <summary>Postflop in loose, multiway games<span>Value, not bluffs</span></summary>
+      <div>
+        <h4>The five rules</h4>
+        <ol>
+          <li><b>Bet big for value.</b> Loose players call based on their own hand, not your bet size. With top pair or better, bet two-thirds to full pot.</li>
+          <li><b>Bluff rarely.</b> Before any bluff, ask: "Can this person fold a pair?" If the answer is no, don't.</li>
+          <li><b>Respect aggression from passive players.</b> A player who only calls and suddenly raises has a strong hand. Fold one pair.</li>
+          <li><b>Play straightforwardly multiway.</b> With three or more players, someone usually hit. Bet strong hands and good draws; give up with air.</li>
+          <li><b>Draw to the best hand.</b> A low flush or the low end of a straight loses big pots in multiway games.</li>
+        </ol>
+        <h4>Heads-up against one loose player</h4>
+        <p>A small c-bet (a third of the pot) with nothing still works on dry boards like K-7-2, because even stations fold when they miss completely. Once they call, stop bluffing and only keep betting with real hands.</p>
+        <h4>Medium hands</h4>
+        <p>Second pair and weak top pair want a cheap showdown. In position, check one street, often the turn. Out of position, check and decide whether to call. Don't build a big pot with a hand that can't stand a raise.</p>
+        <h4>The river</h4>
+        <p>Against callers, bet top pair on the river when they check to you. Second pair, worse kickers and missed draws all call. Most of your profit in soft games comes from these thin river value bets, not from bluffs.</p>
+      </div>
+    </details>
+
+    <details class="art" id="L-math">
+      <summary>The maths you need<span>Pot odds, outs, implied odds, bluffs</span></summary>
+      <div>
+        <h4>Pot odds</h4>
+        <p>The equity you need to call = <b>your call ÷ the pot after you call</b>. Pot 100, bet 50: 50 ÷ 200 = 25%.</p>
+        <div class="scroll"><table class="mini"><thead><tr><th>Bet size</th><th>Equity needed</th><th>Bluff must work</th></tr></thead><tbody>
+          <tr><td>1/3 pot</td><td>20%</td><td>25%</td></tr>
+          <tr><td>1/2 pot</td><td>25%</td><td>33%</td></tr>
+          <tr><td>2/3 pot</td><td>29%</td><td>40%</td></tr>
+          <tr><td>Pot</td><td>33%</td><td>50%</td></tr>
+          <tr><td>2× pot</td><td>40%</td><td>67%</td></tr>
+        </tbody></table></div>
+        <h4>Outs and the 4-and-2 rule</h4>
+        <p>Outs are cards that give you the best hand. With one card to come, outs × 2 ≈ your chance. With two cards to come (all-in on the flop), outs × 4.</p>
+        <ul>
+          <li>Flush draw: 9 outs, about 35% by the river, 20% on one card.</li>
+          <li>Open-ended straight draw: 8 outs, about 31%, 17%.</li>
+          <li>Gutshot: 4 outs, about 16%, 9%.</li>
+          <li>Flush draw + straight draw: 15 outs, about 54%.</li>
+        </ul>
+        <h4>Implied odds</h4>
+        <p>When your hand is hidden, you can win more after you hit. Set-mining rule: call a raise with a small pair if the smaller stack is at least 15–20 times the call. At 50 big blinds deep, calling a 7bb raise just to hit a set doesn't pass that test.</p>
+        <h4>Bluff maths</h4>
+        <p>A bluff breaks even when it works as often as <b>bet ÷ (bet + pot)</b>. A half-pot bluff needs 33% folds. Against home-game callers, a bluff often works less than 20% of the time, which is why the plan says to bluff rarely.</p>
+        <h4>Later, against better players</h4>
+        <p>Minimum defence frequency = pot ÷ (pot + bet): the share of your hands you must keep playing so they can't bluff you with any two cards. Against regulars it matters. Against home-game players who rarely bluff, you can fold much more than this. That is the exploit.</p>
+      </div>
+    </details>
+
+    <details class="art" id="L-read">
+      <summary>Reading hands in soft games<span>What their bets usually mean</span></summary>
+      <div>
+        <p>You can't see their cards, but loose home-game players are very consistent. Start with these rules of thumb, then adjust for each person.</p>
+        <ul>
+          <li><b>Limp, then re-raise</b> after someone raises: very often AA or KK.</li>
+          <li><b>Small lead into the raiser</b> (often called a "blocker bet"): usually a medium made hand or a draw, testing the water. Not a bluff you can push off.</li>
+          <li><b>Big bet or raise from a passive player:</b> two pair or better. Fold one pair.</li>
+          <li><b>Calls, calls, calls:</b> a pair or a draw. They don't fold pairs, so value bet, don't bluff.</li>
+          <li><b>Sudden check on the river after betting:</b> often a missed draw or a weak pair giving up.</li>
+          <li><b>Instant call:</b> usually a medium hand or a draw. Strong hands often take longer or raise.</li>
+        </ul>
+        <h4>Label every player</h4>
+        <p><b>Calling station:</b> calls everything; value bet thin, never bluff. <b>Rock:</b> plays few hands; steal their blinds, fold to their raises. <b>Maniac:</b> raises a lot; let them bluff, call down lighter with good hands. <b>Solid player:</b> avoid marginal fights, and pick on the others instead.</p>
+        <h4>Where to sit</h4>
+        <p>Sit to the left of the loose and aggressive players, so they act before you. You'll see their raise before you decide, and you'll have position on them all night.</p>
+      </div>
+    </details>
+
+    <details class="art" id="L-mind">
+      <summary>Tilt and the mental game<span>Protecting your A-game</span></summary>
+      <div>
+        <p>Tilt is any state where you make decisions you wouldn't make fresh. It is often quiet: boredom, impatience, "whatever, let's see a flop".</p>
+        <h4>Know your triggers</h4>
+        <p>Common ones at home games: a bad beat from a terrible call, friends needling you, a long run of bad cards, losing to the same person twice, alcohol, playing late. Write your top three in the journal.</p>
+        <h4>The plan</h4>
+        <ol>
+          <li>Rate yourself 1–5 every 30 minutes, or after every big pot.</li>
+          <li>At 3: stand up, three slow breaths, look at your rules.</li>
+          <li>At 4: leave. Not after this orbit. Now.</li>
+        </ol>
+        <h4>Decisions, not results</h4>
+        <p>Your score for a night is how well you played, not how much you won. A good fold loses nothing; a bad call that wins is still a bad call. Over a month, results are mostly luck. Over a year of good decisions, they aren't.</p>
+        <h4>Basics that matter</h4>
+        <p>Sleep, food, and staying sober while you play are worth more than any strategy trick. Your 45-minute training sessions work best at the same time every day.</p>
+      </div>
+    </details>
+
+    <details class="art" id="L-review">
+      <summary>How to review a hand<span>A method you can use on every hand</span></summary>
+      <div>
+        <ol>
+          <li><b>Write it down</b> the same night: stack sizes in big blinds, your seat, your cards, every action and bet size on every street, and what they showed.</li>
+          <li><b>Pick the right hands:</b> big pots, and spots where you weren't sure. Not every hand.</li>
+          <li><b>Go street by street.</b> At each decision ask: what is their range here? What is my hand trying to do: get value, bluff, or get to showdown cheaply? Does my bet size fit that?</li>
+          <li><b>Do the maths:</b> pot odds on every call, and how often a bluff needed to work.</li>
+          <li><b>Judge the decision, not the result.</b> Would you make the same play knowing only what you knew then?</li>
+          <li><b>Write one lesson</b> as a rule you can use next time, such as "I don't bluff-raise into players who called a 7bb raise".</li>
+        </ol>
+        <p class="small">Template: Stacks · Seat · Cards · Preflop · Flop (cards, pot, action) · Turn · River · Result · Their range at each street · My mistake (if any) · Rule for next time.</p>
+      </div>
+    </details>
+
+    <h3 class="libh">Hand reviews</h3>
+
+    <details class="art" id="H-yours">
+      <summary>Your hand: A3 offsuit over the limpers<span>From the hand you described; correct me if I got a detail wrong</span></summary>
+      <div>
+        <p class="small muted">About 50 big blinds deep, a limped pot, you on the button.</p>
+        <div class="cards"><span class="lbl">You</span><span class="pc">A<i>♠</i></span><span class="pc r">3<i>♦</i></span><span class="lbl" style="margin-top:6px">Board (flop and turn)</span><span class="pc">K<i>♣</i></span><span class="pc r">Q<i>♥</i></span><span class="pc">2<i>♠</i></span><span class="pc r">4<i>♦</i></span></div>
+        <p class="small muted">Suits shown are for illustration; the board was rainbow.</p>
+        <h4>Preflop: raise to 7bb, four players call</h4>
+        <p>A3 offsuit is a fold behind limpers, even on the button. It makes a weak pair of aces that loses to every better ace, and it can't stand a multiway pot. Four callers to a 7bb raise tells you the table: players call raises with almost anything. Raise there only with hands that make strong top pairs.</p>
+        <h4>Flop K-Q-2: big blind leads small, you raise to 2,000 as a bluff</h4>
+        <p>This is the key mistake. A king-queen board hits exactly the hands that call raises in loose games: any king, any queen. The small lead is the classic sign of a made hand testing the water. Bluff-raising into a player who just called 7bb preflop and then bet the flop asks them to fold a pair, which loose players almost never do. And the raise left only about 2,300 behind in a pot of about 7,500, so you were committed with no fold equity left.</p>
+        <h4>Turn 4: you shove 2,300, they call with K5 offsuit</h4>
+        <p>He had to call 2,300 to win about 9,800, so he needed to be right only about 19% of the time. Top pair calls there every time. You had picked up a gutshot to a wheel and an ace to pair, about 7 outs, but that was not enough to make the shove good.</p>
+        <h4>The rule to take away</h4>
+        <p>"I don't bluff into players who called a big raise preflop, and I don't bluff multiway." Better lines: fold preflop, or check and give up on the flop. You lose 7bb instead of 50.</p>
+      </div>
+    </details>
+
+    <details class="art" id="H-mm">
+      <summary>Moneymaker vs Farha, 2003 WSOP Main Event<span>The famous bluff, and why it wouldn't work in your game</span></summary>
+      <div>
+        <div class="cards"><span class="lbl">Moneymaker</span><span class="pc">K<i>♠</i></span><span class="pc r">7<i>♥</i></span><span class="lbl" style="margin-top:6px">Farha</span><span class="pc">Q<i>♠</i></span><span class="pc r">9<i>♥</i></span><span class="lbl" style="margin-top:6px">Board</span><span class="pc">9<i>♠</i></span><span class="pc r">2<i>♦</i></span><span class="pc">6<i>♠</i></span><span class="pc">8<i>♠</i></span><span class="pc r">3<i>♥</i></span></div>
+        <p>Heads-up for the world title. Sammy Farha flopped top pair. By the turn, Chris Moneymaker had a flush draw (the K♠ with three spades on board) and an open-ended straight draw (7 with 9-8-6). The river 3♥ missed everything: he had king-high. Farha checked, Moneymaker moved all-in, and after a long think Farha folded his pair of nines.</p>
+        <h4>Why it worked</h4>
+        <ul>
+          <li><b>Heads-up.</b> One opponent to fold, not four.</li>
+          <li><b>A thinking opponent.</b> Farha was a top professional who could fold a pair, and did.</li>
+          <li><b>A believable story.</b> The board had four cards to a straight and three spades. Plenty of hands that beat a pair of nines were possible.</li>
+          <li><b>A good blocker.</b> Holding the K♠ meant Moneymaker couldn't be beaten by the king-high flush, and it made his story stronger.</li>
+        </ul>
+        <h4>The lesson for you</h4>
+        <p>Bluffs need someone who can fold. At your home game, the player calling with K5 offsuit doesn't think "what does he have?", only "I have a king". Save this kind of bluff for the day you play people like Farha.</p>
+      </div>
+    </details>
+
+    <details class="art" id="H-gus">
+      <summary>Hansen vs Negreanu, High Stakes Poker<span>A famous cooler, and the bankroll lesson in it</span></summary>
+      <div>
+        <div class="cards"><span class="lbl">Gus Hansen</span><span class="pc">5<i>♠</i></span><span class="pc r">5<i>♥</i></span><span class="lbl" style="margin-top:6px">Daniel Negreanu</span><span class="pc">6<i>♠</i></span><span class="pc r">6<i>♥</i></span></div>
+        <p class="small muted">Suits shown are for illustration.</p>
+        <p>In one of the best-known hands on the TV cash game <i>High Stakes Poker</i>, both players flopped a set on a 9-6-5 board: Daniel the higher set of sixes, Gus the lower set of fives. The turn brought the last five. That gave Gus four of a kind, and Daniel a full house he could never fold. The pot was over half a million dollars.</p>
+        <h4>The lesson</h4>
+        <p>Neither player made a real mistake. Set over set, then a full house against quads: these are "coolers", and every player runs into them. Daniel's bankroll could absorb one of the biggest losses of his TV career, so the next day was just another day. That's the job of a bankroll: in your game, a cooler should cost you one buy-in, not your ability to play next week.</p>
+      </div>
+    </details>
+
+    <details class="art" id="H-value">
+      <summary>Teaching example: three streets of value against a station<span>Where your profit actually comes from</span></summary>
+      <div>
+        <p class="small muted">A typical home-game spot, made up for teaching.</p>
+        <div class="cards"><span class="lbl">You (button)</span><span class="pc">A<i>♣</i></span><span class="pc r">K<i>♦</i></span><span class="lbl" style="margin-top:6px">Board</span><span class="pc">K<i>♠</i></span><span class="pc r">8<i>♥</i></span><span class="pc">4<i>♣</i></span><span class="pc r">2<i>♦</i></span><span class="pc">7<i>♠</i></span></div>
+        <p>One limper, you raise to 6bb, the limper (a known calling station) calls. Pot 13bb.</p>
+        <ul>
+          <li><b>Flop:</b> they check. Bet 9bb (two-thirds). They call: any king, any eight, gutshots, 4x.</li>
+          <li><b>Turn:</b> they check. Bet 22bb. They call with kings and pairs that "might be good".</li>
+          <li><b>River:</b> they check. Bet about 2/3 pot. Worse kings call, and so do eights.</li>
+        </ul>
+        <p>Most intermediate players check the river "because they might have a king with a better kicker". Against a station, their range is full of worse kings and eights, so you are far more often ahead than behind. Three streets, big sizes, no tricks.</p>
+      </div>
+    </details>
+
+    <details class="art" id="H-wake">
+      <summary>Teaching example: when the quiet player raises<span>The fold that saves your night</span></summary>
+      <div>
+        <p class="small muted">A typical home-game spot, made up for teaching.</p>
+        <div class="cards"><span class="lbl">You</span><span class="pc r">A<i>♥</i></span><span class="pc">K<i>♣</i></span><span class="lbl" style="margin-top:6px">Board</span><span class="pc r">K<i>♦</i></span><span class="pc">9<i>♠</i></span><span class="pc r">5<i>♥</i></span><span class="pc">7<i>♣</i></span></div>
+        <p>You raise preflop; a passive player who limps and calls everything calls. You bet the flop, they call. On the turn 7, you bet and they check-raise big, for the first time tonight.</p>
+        <p>Ask what they can have. Two pair (K9, 97, 75), a set (99, 77, 55), maybe 86 for a straight. What bluffs does someone who never raises have here? Almost none. Top pair, top kicker is crushed by their range. <b>Fold.</b></p>
+        <p>This is the single biggest leak of good players in soft games: winning small pots from stations all night, then paying off the one big raise.</p>
+      </div>
+    </details>
+
+    <details class="art" id="H-spr">
+      <summary>Teaching example: isolating at 50 big blinds<span>Planning the stack-off before the flop</span></summary>
+      <div>
+        <p class="small muted">A typical home-game spot, made up for teaching.</p>
+        <div class="cards"><span class="lbl">You (button)</span><span class="pc">A<i>♠</i></span><span class="pc r">Q<i>♦</i></span><span class="lbl" style="margin-top:6px">Flop</span><span class="pc r">Q<i>♥</i></span><span class="pc">7<i>♣</i></span><span class="pc">3<i>♠</i></span></div>
+        <p>Stacks 50bb. Two limpers; you raise to 7bb (4 + 1 + 1, plus a little because the table calls). One limper calls. Pot about 16bb, about 43bb behind: the stack is less than three times the pot.</p>
+        <p>With that ratio, top pair with a top kicker is a hand to get all-in with against a loose player. Decide that now, on the flop: bet about 10bb, and if they raise, you're all-in. No agonising, because you planned it before the flop.</p>
+        <p>The flip side: this is why you don't isolate with A3 or K9 offsuit at these stacks. Their top pairs aren't good enough to commit with, and the pot gets too big to fold.</p>
+      </div>
+    </details>
+
+    <h3 class="libh">Videos, channels and books</h3>
+    <p class="muted small" style="max-width:70ch">These open YouTube searches rather than single videos, so the links can't go dead. Each search finds that channel's newest videos.</p>
+    <div class="links">
+      <a href="https://www.youtube.com/results?search_query=Crush+Live+Poker+Bart+Hanson" target="_blank" rel="noopener"><b>Bart Hanson · Crush Live Poker</b><span>Live, low-stakes cash strategy: limpers, loose tables, live reads. The closest match to your games.</span></a>
+      <a href="https://www.youtube.com/results?search_query=Jonathan+Little+poker+hand+breakdown" target="_blank" rel="noopener"><b>Jonathan Little</b><span>Clear hand breakdowns and strategy for cash games and tournaments.</span></a>
+      <a href="https://www.youtube.com/results?search_query=Brad+Owen+poker+vlog" target="_blank" rel="noopener"><b>Brad Owen vlogs</b><span>Live cash-game vlogs in loose games. Pause before each decision and decide what you would do.</span></a>
+      <a href="https://www.youtube.com/results?search_query=Doug+Polk+poker+hand+breakdown" target="_blank" rel="noopener"><b>Doug Polk</b><span>Breakdowns of famous and high-stakes hands, for your later month against regulars.</span></a>
+      <a href="https://www.youtube.com/results?search_query=Upswing+Poker+strategy" target="_blank" rel="noopener"><b>Upswing Poker</b><span>Short strategy videos on single topics: c-betting, 3-bets, ranges.</span></a>
+      <a href="https://www.youtube.com/results?search_query=Moneymaker+Farha+2003+final+hand" target="_blank" rel="noopener"><b>Moneymaker vs Farha, final hands</b><span>Watch the hand from the review above.</span></a>
+      <a href="https://www.youtube.com/results?search_query=Gus+Hansen+Daniel+Negreanu+High+Stakes+Poker+quads" target="_blank" rel="noopener"><b>Hansen vs Negreanu cooler</b><span>Watch the hand from the review above.</span></a>
+      <a href="https://www.youtube.com/results?search_query=poker+bankroll+management+explained" target="_blank" rel="noopener"><b>Bankroll management explained</b><span>Several coaches on the same topic; compare their rules with yours.</span></a>
+    </div>
+    <h4 style="margin:22px 0 8px">Books</h4>
+    <ul class="books">
+      <li><b>The Course</b>, Ed Miller: built for live, low-stakes cash games. The best single book for your home games.</li>
+      <li><b>Playing the Player</b>, Ed Miller: exploiting specific player types.</li>
+      <li><b>The Mental Game of Poker</b>, Jared Tendler: tilt, confidence and focus.</li>
+      <li><b>The Theory of Poker</b>, David Sklansky: the fundamentals every later book builds on.</li>
+      <li><b>Modern Poker Theory</b>, Michael Acevedo: solver-based strategy for when you start playing regulars.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- PLAN -->
+<section id="v-plan" class="band" hidden>
+  <div class="wrap">
+    <div class="grid2" style="margin-bottom:28px">
+      <div>
+        <h2 style="margin-bottom:10px">The 30-day plan</h2>
+        <p class="muted">Built for soft home games: limpers, calling stations and players who don't count pot odds. The plan teaches you to isolate limpers, bet big for value, bluff less and protect your bankroll. Every day: 5 min recall, 15 min learn, 18 min drill, 7 min journal. Red dots mark your two weakest areas from the test.</p>
+      </div>
+      <div class="paper">
+        <h3 style="margin-bottom:8px">What a month can and can't do</h3>
+        <p>A month is enough to fix discipline, preflop habits and the maths. That's where most intermediate players leak money. It's not enough to prove you're a winning player: results over a month are mostly luck. Judge yourself on rules kept and drill scores, not money.</p>
+      </div>
+    </div>
+    <div id="weeks"></div>
+    <h2 style="margin:10px 0 14px">Journal</h2>
+    <div class="jl" id="journal"></div>
+    <div style="margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+      <button class="ghost" id="resetBtn">Reset progress</button>
+      <span class="muted small" id="resetNote">Clears completed days, journal, drill scores, timer and bankroll settings. Your skill test results stay.</span>
+    </div>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const CATS={br:'Bankroll',pre:'Preflop',post:'Postflop',math:'Math & odds',read:'Reading & exploits',mind:'Mental game'};
+
+/* ---------- skill test ---------- */
+const Q=[
+{c:'br',q:'You play cash games with a 100-big-blind buy-in of 50. Under a conservative rule, what bankroll should you have before you sit down?',o:['250 (5 buy-ins)','500 (10 buy-ins)','1,000–1,500 (20–30 buy-ins)','5,000 (100 buy-ins)'],a:2,e:'Cash games: 20–30 buy-ins for the stake you play. Even solid winners have 10–15 buy-in downswings. With 5–10 buy-ins, one normal bad week ends you.'},
+{c:'br',q:'Your bankroll is 1,000 and you want to play large-field tournaments. What is the biggest buy-in you should play regularly?',o:['100','50','25','10'],a:3,e:'Big-field tournaments swing hard: keep at least 100 buy-ins (200 is safer). 1,000 ÷ 100 = 10. Cash games need far fewer buy-ins because they swing much less.'},
+{c:'br',q:'Home game with friends, rebuys allowed. You have bought in three times tonight and lost it all. Everyone wants you to stay, and the game is getting bigger. Best move?',o:['Rebuy: the game is soft and you will get it back','Rebuy once more, then decide','Cash out and go home: that was your stop-loss','Borrow from a friend so you do not have to pay full price'],a:2,e:'Rebuys are where home-game bankrolls die. Set a stop-loss before you arrive (3 buy-ins) and bring only that much cash. A soft game will still be soft next week. "I will get it back tonight" is the most expensive thought in poker.'},
+{c:'br',q:'You started a stake with 30 buy-ins. After a downswing you have 18 buy-ins for it. What now?',o:['Keep playing: it is just variance','Move down a stake until you rebuild','Deposit more to get back to 30','Move up to win it back faster'],a:1,e:'Set your step-down line before you play and obey it without debate. 18 buy-ins at a 50 game is 36 buy-ins at a 25 game, so the lower stake rebuilds you safely. Re-depositing to keep playing is how bankroll leaks start.'},
+{c:'pre',q:'9-handed, 100bb deep, you are first to act (under the gun). What do you do?',h:['K♦','J♣'],o:['Fold','Limp','Raise to 2.5–3bb','Raise all-in'],a:0,e:'With 8 players behind, KJ offsuit is usually dominated when it gets action (AK, AJ, KQ). Early-position ranges are tight. Fold and wait for position.'},
+{c:'pre',q:'Three players limp in front of you. You are on the button.',h:['6♠','5♠'],o:['Fold','Limp behind','Raise to 7bb','Raise all-in'],a:1,e:'Small suited connectors and small pairs want a cheap flop and many opponents: when you make a straight, flush or set, loose players pay you off. Raising bloats the pot with a hand that usually needs to hit. Limping behind is fine here. Open-limping, as the first player in, is not.'},
+{c:'pre',q:'Two players limp in front of you. You are on the button.',h:['A♠','J♦'],o:['Limp behind','Raise to 3bb','Raise to about 6–7bb','Raise all-in'],a:2,e:'Raise to isolate: about 4bb plus 1bb per limper, and more in games where everyone calls. You want to play the pot heads-up, in position, with the better hand. A 3bb raise gets called by everyone and leaves AJ in a 4-way pot.'},
+{c:'pre',q:'A player raises to 3bb in front of you. You are on the button, 100bb deep.',h:['A♠','K♦'],o:['Fold','Call','3-bet to about 9–10bb','Shove 100bb'],a:2,e:'AK wants to build a pot in position. 3-bet to about 3× the open in position (4× out of position). A 100bb shove only gets called by QQ+ and AK, and folds out everything you dominate.'},
+{c:'post',q:'You opened the button and the big blind called. They check the flop.',h:['A♥','Q♥'],b:['K♠','7♦','2♣'],o:['Check back','Bet about 1/3 pot','Bet pot','Overbet all-in'],a:1,e:'Dry king-high boards favour the raiser: you hold every strong king and overpair. A small bet works with your whole range and cheaply denies equity. Big bets only fold out hands that were already drawing thin.'},
+{c:'post',q:'Single-raised pot, you were the raiser. Your opponent checks.',h:['T♠','T♦'],b:['T♥','9♥','5♣'],o:['Check to trap','Bet about 2/3 pot','Check, then fold to a raise','Shove 30× the pot'],a:1,e:'Wet boards are full of draws that either catch up or will pay you. Bet now to build the pot. Slow-playing here gives free cards to flushes and straights. Save slowplays for dry boards.'},
+{c:'post',q:'You raised preflop and it is 4-way to the flop. You have ace-high. Compared with heads-up, how often should you c-bet here?',h:['A♣','5♦'],b:['J♠','T♠','4♦'],o:['More often','About the same','Much less often','Always'],a:2,e:'Every extra opponent makes it likelier someone hit. In multiway pots, bet mostly strong hands and good draws, and give up with air.'},
+{c:'post',q:'You face a half-pot bet on the flop. Which play is a clear mistake?',h:['8♥','7♥'],b:['6♥','5♣','2♥'],o:['Call','Raise as a semi-bluff','Fold','None of these'],a:2,e:'A flush draw plus an open-ended straight draw is 15 outs, about 54% to hit by the river. You are often the favourite against one pair. Calling and raising both make money. Folding is the only mistake.'},
+{c:'math',q:'The pot is 100. Your opponent bets 50. What equity do you need to call?',o:['20%','25%','33%','50%'],a:1,e:'Your call ÷ the final pot: 50 ÷ (100 + 50 + 50) = 25%. Memorise: a 1/3-pot bet needs 20%, 1/2 needs 25%, 2/3 needs 29%, pot needs 33%.'},
+{c:'math',q:'You have a flush draw on the flop and someone shoves. If you call, you see the turn and the river. Roughly how often do you make the flush?',o:['About 9%','About 18%','About 35%','About 50%'],a:2,e:'The 4-and-2 rule: outs × 4 with two cards to come (9 × 4 = 36%; exact is 35%), outs × 2 with one card to come (about 18–19%).'},
+{c:'math',q:'How many clean outs do you have to a straight or a flush?',h:['8♥','7♥'],b:['6♥','5♣','2♥'],o:['9','12','15','17'],a:2,e:'9 hearts + four 4s + four 9s = 17. The 4♥ and 9♥ are already counted among the hearts, so 15.'},
+{c:'math',q:'You bluff half pot on the river. How often must your opponent fold for the bluff to break even?',o:['25%','33%','50%','67%'],a:1,e:'Risk ÷ (risk + pot) = 0.5 ÷ 1.5 = 33%. A pot-size bluff needs 50% folds. A 1/3-pot bluff needs 25%.'},
+{c:'read',q:'A friend plays almost every hand and almost never raises: they just call. Best adjustment?',o:['Bluff them more','Value bet thinner and bigger, bluff less','Avoid pots with them','Play only premium hands against them'],a:1,e:'That is a loose-passive "calling station", the most common player in home games. They call too much, so bluffs lose money and value bets with top pair win it. They are your main source of profit.'},
+{c:'read',q:'That same passive player suddenly check-raises your turn bet big. You hold top pair, good kicker.',o:['Call it down','Re-raise all-in','Fold most of the time','Call and decide on the river'],a:2,e:'When a passive player gets aggressive, it means strength: two pair, sets, straights. Players who rarely raise almost never bluff-raise the turn. Your top pair has little to beat here.'},
+{c:'read',q:'A tight friend who almost never re-raises suddenly re-raises your early-position open.',h:['A♦','Q♠'],o:['Fold','Call','4-bet','4-bet all-in'],a:0,e:'From a player who almost never re-raises, it means QQ+ or AK. Against it, AQ is crushed: AK dominates it and it is behind every pair. Against loose 3-bettors AQ is a strong hand to continue with. Against this one, fold.'},
+{c:'read',q:'A loose friend called your bets on the flop and the turn. The river is a blank and they check. What do you do?',h:['K♥','T♣'],b:['K♦','8♠','4♣','2♥','6♦'],o:['Check behind: they might have something','Bet about half to 2/3 pot for value','Overbet all-in','Check and hope they bluff'],a:1,e:'Loose players call down with second pair, weaker kings and draws that missed. Checking behind gives up the money they would have paid you. In soft games, thin value bets on the river are where most of your profit comes from.'},
+{c:'mind',q:'You won 5 buy-ins this week. What does that tell you?',o:['You are ready to move up two stakes','Very little: one week is mostly luck','You have found a big edge','Your strategy is solved'],a:1,e:'Measuring a win rate takes tens of thousands of hands, and a week is a few thousand at most. Judge yourself by decisions, and move up only when your bankroll rule says so.'},
+{c:'mind',q:'What is the best way to judge whether you played a hand well?',o:['Did I win the pot?','Was the decision +EV with the information I had?','Did my opponent show a better hand?','How do I feel about it?'],a:1,e:'Results are noisy; decisions are what you control. A good fold loses nothing, and a bad call sometimes wins.'},
+{c:'mind',q:'You notice you are calling hands you would normally fold, just to "see what happens". Best response?',o:['Play faster to snap out of it','Stop the session: that is tilt','Move up for more excitement','Switch to a different game'],a:1,e:'Tilt often doesn\'t feel like anger. It shows up as boredom, impatience or "whatever". Rate yourself 1–5 and quit at 4.'},
+{c:'mind',q:'Which habit improves an intermediate player most per hour?',o:['Playing more tables','Reviewing your own marked hands after each session','Watching high-stakes streams','Reading opponents\' chat'],a:1,e:'Reviewing your own spots turns mistakes into rules. Mark 2–3 hands each session and fix one leak at a time.'}
+];
+
+/* ---------- 30-day plan ---------- */
+const D=[
+['br','Take the test, set your rules','Take the 24-question skill test in the Test tab (about 15 minutes). Read every explanation, even on the questions you got right.','Bankroll tab: enter your bankroll, choose Conservative, and copy your return contract. These are the rules you will play by after the break.','Which two areas scored lowest? Write them down as this month\'s targets.'],
+['br','Your bankroll is separate money','A bankroll is money you could lose completely without touching rent, food or savings. Measure it in buy-ins of the game you play, not in currency: 20–30 buy-ins for cash and home games, 100+ for tournaments. Even in soft games, a winning player has losing weeks. A short bankroll turns a normal bad run into going broke.','Pot odds drill: 30 questions. Aim for 80%.','How many buy-ins of your friends\' game was your bankroll? Were you properly rolled for it?'],
+['pre','Position matters even more in loose games','Acting last means you see what everyone does before you decide. In a game full of limpers and callers, that is worth even more: you control the pot size and get to value bet or check behind with information. Play more hands from the cutoff and button, far fewer from the first seats.','Limpers drill: 50 hands. Notice how the answers change between early and late seats. Aim for 80%.','Which hands did you used to play from the first seats that you should fold?'],
+['pre','Never open-limp','When you are the first player in, raise or fold. A limp invites the whole table in cheaply and gives you no way to win before the flop. Behind other limpers it is different: small pairs and suited connectors can limp along for a cheap multiway flop. Strong hands always raise.','Limpers drill: 50 hands. Aim for 85%.','List the hands you used to open-limp. From now on you raise them or fold them.'],
+['pre','Isolate the limpers','With a strong hand behind limpers, raise to about 4bb plus 1bb per limper, and bigger in games where everyone calls. You want a heads-up pot, in position, against the weakest player, with the best hand. A small raise just builds a 5-way pot you rarely win.','Limpers drill: 50 hands, focus on the raise sizes in the feedback. Then pot odds: 20.','What raise size gets your friends to fold most of their junk? Write your number.'],
+['br','Stop-loss and quitting','Every session needs three exits set in advance: a stop-loss (3 buy-ins, rebuys included), the clock, and a tilt score of 4 out of 5. For home games: bring only your stop-loss in cash, leave the cards at home, and never borrow at the table. Quitting while you are losing is a skill.','Write your three exits on paper. Then pot odds drill: 30 questions.','Describe your worst night at the home game. Which exit would have stopped it, and when?'],
+['mind','Week 1 review','Reread this week\'s journal entries. Your discipline grade: did you train all 7 days and finish every block?','Limpers drill: 60 hands (aim for 90%), then pot odds drill: 20.','Grade your week A–F. Write one thing to do better next week.'],
+['post','Multiway pots: play straightforward','With 3+ players in the pot, someone usually has something. Bet your strong hands and good draws; give up with air; top pair with a weak kicker is often not good. You need stronger hands to continue, and bluffs almost never work.','Hand review: recall 5 multiway pots from your games. Did you bet any air into 3+ players?','Write your rule for betting into 3 or more players.'],
+['post','Value bet bigger','Loose players call based on their own hand, not your bet size. So when you have it, bet big: two-thirds to full pot, every street. The most common leak against calling stations is betting too small with strong hands.','Hand review: 5 hands where you had top pair or better. Would a bigger bet still have been called?','One value bet you made too small.'],
+['post','C-bets against callers','Heads-up against one loose player, a small c-bet with air still works on dry boards, because they fold when they miss completely. Against two or more players, or on wet boards, c-bet mostly for value. Once a station calls the flop, stop bluffing.','Outs drill: 30 questions. Then recall 5 c-bets: who called, and did you keep firing with air?','When did you keep bluffing a player who never folds?'],
+['post','Pot control with medium hands','Second pair or weak top pair usually wants a cheap showdown. Checking one street (often the turn, in position) keeps the pot small. Plan all three streets on the flop, not one street at a time.','Hand review: 5 hands with medium-strength made hands. Write a 3-street plan for each.','A hand where betting too much turned your medium hand into a bluff.'],
+['post','Playing draws in soft games','Draws are worth more against loose players: when you hit, they pay you. Call with good draws when the price is right. Semi-bluff raises work less well, because callers don\'t fold. Draw to the nuts: a low flush in a multiway pot can lose to a higher one.','Outs drill: 40 questions. Aim for 80%.','Which draws did you chase without the right odds?'],
+['post','Thin value on the river','Against callers, bet top pair on the river when they check to you. They call with second pair, worse kickers and missed draws. Checking back gives up the money they would have paid you. Bluff a river only against players who can actually fold.','Hand review: 5 river spots where you checked behind with a decent hand. Name two worse hands that would have called.','One river where you missed value.'],
+['mind','Week 2 review','Reread week 2\'s journal entries and write your top-3 leak list.','Limpers drill: 40 hands, then outs drill: 20.','Grade your week A–F.'],
+['math','Pot odds in seconds','Equity needed = your call ÷ the pot after you call. Memorise: a 1/3-pot bet needs 20%, 1/2 pot needs 25%, 2/3 pot needs 29%, a pot-size bet needs 33%, 2× pot needs 40%. Your friends don\'t know this; it is free money for you.','Pot odds drill: 50 questions. Aim for 90%.','Which bet size do you get wrong most?'],
+['math','Outs and the 4-and-2 rule','Count clean outs: cards that give you the best hand without also improving your opponent. One card to come: outs × 2. Two cards to come (flop all-in): outs × 4. Flush draw 9 outs ≈ 35%, open-ender 8 ≈ 31%, gutshot 4 ≈ 16%, combo draws 12–15 ≈ 45–54%.','Outs drill: 50 questions. Aim for 85%.','Which draws do you over- or underestimate?'],
+['math','Implied odds and set-mining','Loose games are perfect for set-mining. When you flop a set, players who can\'t fold top pair pay you off. Call a raise with a small pair when effective stacks are at least 15–20× the call. Implied odds shrink when stacks are short.','Pot odds drill: 30. Then: which of your friends would pay off a set with top pair?','Write your set-mining rule in one line.'],
+['read','Ranges, not hands','Put opponents on a range from their seat and action, then narrow it each street. In soft games, keep it simple. Limp-call = weak or speculative hands. A raise from a passive player = strong. Big bets from a player who usually checks = very strong.','Hand review: 3 big pots. Write the opponent\'s range on each street.','Where did their range get narrower than you thought?'],
+['read','Read your home game','Label everyone you play with. Calling station: calls everything, never bluff them. Rock: plays few hands, fold to their raises. Maniac: raises a lot, call them down lighter and let them bluff. Fellow solid player: avoid marginal fights. Each type needs a different plan.','Limpers drill: 50. Then label each regular in your game by type, with one line on how you will play them.','Who costs you the most money, and why?'],
+['read','Don\'t bluff the station','A bluff needs a player who folds. Before any bluff, ask whether this person can fold a pair. Bluff the rocks and the thinking players, never the callers. In soft games, cutting your bluffs is usually the fastest way to win more.','Hand review: 5 bluffs you remember. Who were they against, and did that person ever fold?','Who at your table can you actually bluff?'],
+['mind','Week 3 review','Reread week 3\'s journal entries and update your top-3 leak list.','All three drills, 20 each. Aim for 85%+ across the board.','Grade your week A–F.'],
+['read','Getting paid by calling stations','Value bet three streets with top pair or better, use bigger sizes, don\'t slowplay, and don\'t bluff. Stations pay you off; they don\'t fold. Patience is the whole strategy.','Hand review: 3 hands against your loosest friends. Where did you leave value or waste a bluff?','Your rule against stations, in one line.'],
+['read','When a passive player wakes up','A player who only calls, and suddenly bets or raises big, almost always has it: two pair or better. Fold top pair without regret. Paying off these rare raises is the biggest leak good players have in soft games.','Limpers drill: 60 hands. Aim for 90%.','Recall a time a passive player raised you. What did they have?'],
+['mind','Tilt control at the home game','Home games add their own triggers: friends needling you, bad beats from terrible calls, drinking, playing late. Commit to a response in advance: stand up, take three slow breaths, rate your tilt 1–5, leave at 4. Bad players beating you once is the price of their calling you forever.','Write your tilt plan. Then outs drill: 30.','Your top 3 tilt triggers at the home game.'],
+['mind','Decisions, not results','A month of results is mostly luck, even in soft games. Grade sessions by your decisions: did I follow my rules, and did I make the plays I studied?','Hand review: 5 hands you won and 5 you lost. Grade the decisions and ignore the outcomes.','A hand you won with a bad decision.'],
+['br','Picking games and stakes','Only join a game whose buy-in fits your rule. When the friends\' game grows, or a bigger game starts, you don\'t follow it up. A shot at a higher stake gets a set budget, say 2 buy-ins. Never move up to win back losses.','Bankroll tab: note your move-up and step-down numbers. Then pot odds drill: 30.','What is the largest buy-in you will accept when the break ends?'],
+['post','Stack-offs with big hands','Against loose players, an overpair or top pair with a strong kicker is usually good enough to get all-in when they just call. The exception is the passive player who suddenly raises. Decide on the flop whether you will stack off, rather than drifting into it.','Hand review: 3 big all-in pots. Did you make the stack-off decision early?','Your stack-off rule.'],
+['mind','Week 4 review','Reread all four weeks of journal entries. Count the days you trained and the rules that stuck.','All three drills, 20 each.','Grade the month A–F.'],
+['br','Retake the test','Retake the full skill test and compare it with day 1. The Test tab keeps both results.','Drill whichever area scored lowest: 50 questions.','Which area improved most, and which still leaks?'],
+['br','Plan your return','Update the Bankroll tab with your real bankroll today. Your first month back: conservative rules, a game that fits them, only your stop-loss in cash, and a leave time set before you arrive.','Write your return contract: stake, stop-loss, step-down line, move-up line, tilt exit. Copy it from the Bankroll tab.','What will you do the first time you hit your stop-loss at the home game?']
+].map((x,i)=>({d:i+1,c:x[0],t:x[1],s:x[2],p:x[3],r:x[4]}));
+const WEEKS=[['Week 1 · Bankroll and preflop foundations',1,7],['Week 2 · Postflop against loose players',8,14],['Week 3 · Maths and hand reading',15,21],['Week 4 · Exploiting your home game',22,28],['Days 29–30 · Re-test and plan your return',29,30]];
+
+const LIBT={br:'Bankroll management',pre:'Preflop against limpers',post:'Postflop in loose games',math:'The maths you need',read:'Reading hands in soft games',mind:'Tilt and the mental game'};
+const BLOCKS=[
+ {n:'Recall',m:5,c:'#f6cf5c'},
+ {n:'Learn',m:15,c:'#fffdf7'},
+ {n:'Drill',m:18,c:'#e5383b'},
+ {n:'Journal',m:7,c:'#8cc8f0'}];
+const TOT=BLOCKS.reduce((a,b)=>a+b.m*60,0);
+const STARTS=[];{let a=0;for(const b of BLOCKS){STARTS.push(a);a+=b.m*60}}
+
+/* ---------- state ---------- */
+let S={br:1000,cur:'',risk:'cons',quiz:null,hist:[],done:[],drills:{},journal:[]};
+let U={view:'today',qi:0,qa:[],day:null,t:{run:false,b:0,end:0,left:BLOCKS[0].m*60000,day:null},drill:'pre',dq:null,dans:null};
+const LS='pk30v1';
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let db=null,base='',sync='local';
+
+function mainDoc(){const{journal,...m}=S;return m}
+let wq=Promise.resolve(),wt=0;
+function save(){
+  lsSet(LS,S);
+  clearTimeout(wt);
+  wt=setTimeout(()=>{if(!db)return;const data=JSON.parse(JSON.stringify(mainDoc()));wq=wq.then(()=>db.doc(base+'/main').set(data)).catch(()=>toast('Could not save to your account; kept in this browser.'))},700);
+}
+async function addJournal(e){
+  S.journal=S.journal.filter(x=>x.id!==e.id).concat(e);
+  lsSet(LS,S);
+  if(db){try{await db.doc(base+'/lists/journal/'+e.id).set(e)}catch(err){toast('Saved in this browser only.')}}
+}
+
+const RV=1;
+function resetProgress(src){
+  S={br:1000,cur:'',risk:'cons',quiz:src?.quiz??null,hist:src?.hist||[],done:[],drills:{},journal:[],rv:RV};
+  U.day=null;U.dq=null;U.dans=null;U.t={run:false,b:0,end:0,left:BLOCKS[0].m*60000,day:null};persistT();lsSet(LS,S);
+}
+async function wipeJournalDB(){
+  if(!db)return;
+  try{const q=await db.collection(base+'/lists/journal').get();for(const d of q.docs)await db.doc(base+'/lists/journal/'+d.id).delete()}catch(e){}
+}
+async function initDB(){
+  try{
+    if(!window.claude?.use){sync='local';return renderChips()}
+    const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!d||!u){sync='local';return renderChips()}
+    const id=await u.id();
+    if(!id){sync='local';return renderChips()}
+    db=d;base='data/users/'+id;
+    const snap=await db.doc(base+'/main').get();
+    const m=snap.exists?JSON.parse(JSON.stringify(snap.data())):null;
+    if(!m||(m.rv||0)<RV){resetProgress(m||S);await wipeJournalDB();save()}
+    else Object.assign(S,m);
+    db.collection(base+'/lists/journal').onSnapshot(q=>{
+      const rows=q.docs.map(x=>({...x.data(),id:x.id}));
+      if(!q.metadata?.fromCache){S.journal=rows;lsSet(LS,S);render()}
+      else if(rows.length){const m=new Map(S.journal.map(j=>[j.id,j]));rows.forEach(r=>m.set(r.id,r));S.journal=[...m.values()];render()}
+    },()=>{});
+    sync='db';render();
+  }catch(e){sync='local';renderChips()}
+}
+
+/* ---------- helpers ---------- */
+const mmss=ms=>{const s=Math.ceil(ms/1000),m=Math.floor(s/60);return String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const money=n=>{const v=Math.round(n*100)/100;return (v<0?'−':'')+(S.cur||'')+Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:2})};
+function card(c,big){const s=c.slice(-1),r=c.slice(0,-1);return `<span class="pc${/[♥♦]/.test(s)?' r':''}${big?' big':''}" aria-label="${esc(r+s)}">${esc(r)}<i>${esc(s)}</i></span>`}
+function cardsRow(lbl,arr,big){return arr?`<div class="cards"><span class="lbl">${lbl}</span>${arr.map(c=>card(c,big)).join('')}</div>`:''}
+let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)}
+
+function weakest(){if(!S.quiz)return[];return Object.entries(S.quiz.cat).sort((a,b)=>a[1]-b[1]).slice(0,2).map(x=>x[0])}
+function levelOf(p){return p>=85?'Advanced':p>=65?'Solid intermediate':p>=45?'Intermediate with leaks':'Developing'}
+function curDay(){if(U.day)return U.day;for(let i=1;i<=30;i++)if(!S.done.includes(i))return i;return 30}
+
+/* ---------- chips ---------- */
+function renderChips(){
+  const p=S.quiz?Math.round(S.quiz.total/Q.length*100):null;
+  const ca=bk('cash');
+  const out=[`<span class="chip">Day ${curDay()} of 30 · ${S.done.length} done</span>`,
+    `<span class="chip">${p===null?'Level: not tested':'Level: '+esc(levelOf(p))+' ('+p+'%)'}</span>`,
+    `<span class="chip">${ca.bi?'Max cash buy-in after the break: '+esc(money(ca.bi)):'Set your bankroll'}</span>`,
+    `<span class="chip" title="${sync==='db'?'Progress is saved to your Claude account':'Progress is saved in this browser only'}">${sync==='db'?'Saved to your account':'Saved in this browser'}</span>`];
+  $('#chips').innerHTML=out.join('');
+}
+
+/* ---------- timer ---------- */
+let ac=null;
+function chime(n=2){try{if(!ac)return;const t0=ac.currentTime;for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=i%2?660:880;g.gain.setValueAtTime(0.0001,t0+i*.35);g.gain.exponentialRampToValueAtTime(0.25,t0+i*.35+.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+i*.35+.3);o.connect(g).connect(ac.destination);o.start(t0+i*.35);o.stop(t0+i*.35+.32)}}catch(e){}}
+const tLeft=()=>U.t.run?Math.max(0,U.t.end-Date.now()):U.t.left;
+function persistT(){lsSet(LS+'t',U.t)}
+function buildRing(){
+  const seg=(i,cls,len,id)=>`<circle class="${cls}"${id?` id="${id}"`:''} cx="100" cy="100" r="88" pathLength="${TOT}" stroke="${BLOCKS[i].c}" stroke-dasharray="${len} ${TOT}" stroke-dashoffset="${-STARTS[i]}"/>`;
+  $('#ringSegs').innerHTML=BLOCKS.map((b,i)=>seg(i,'seg',b.m*60-10)).join('')+BLOCKS.map((b,i)=>seg(i,'pg',0,'pg'+i)).join('');
+}
+function drawTimer(){
+  const b=U.t.b,left=tLeft(),len=BLOCKS[b].m*60000;
+  BLOCKS.forEach((x,i)=>{const L=x.m*60;let e=i<b?L:i===b?(len-left)/1000:0;if(b===3&&left===0&&!U.t.run)e=L;const el=document.getElementById('pg'+i);if(el)el.setAttribute('stroke-dasharray',`${Math.max(0,Math.min(L-10,e))} ${TOT}`)});
+  const finished=b===3&&left===0;
+  $('#tBlock').textContent=finished?'Session done':BLOCKS[b].n;
+  $('#tTime').textContent=mmss(left);
+  const rest=BLOCKS.slice(b+1).reduce((a,x)=>a+x.m*60000,0)+left;
+  $('#tTotal').textContent=finished?'Write your journal entry':mmss(rest)+' left in session';
+  $('#tGo').textContent=U.t.run?'Pause':finished?'Start again':(left<len?'Resume':'Start');
+  $('#legend').innerHTML=BLOCKS.map((x,i)=>`<div class="${i===b&&!finished?'on':''}" style="border-color:${x.c}">${x.n}<span>${x.m} min</span></div>`).join('');
+  document.querySelectorAll('.blk').forEach((el,i)=>el.classList.toggle('on',i===b&&(U.t.run||left<len)&&!finished));
+}
+function tick(){
+  if(U.t.run){
+    let moved=false;
+    while(U.t.run&&Date.now()>=U.t.end){
+      if(U.t.b<3){U.t.b++;U.t.end+=BLOCKS[U.t.b].m*60000;moved=true}
+      else{U.t.run=false;U.t.left=0;chime(4);persistT();toast('Session complete. Write today\'s journal entry to finish the day.');}
+    }
+    if(moved){chime(2);persistT()}
+  }
+  drawTimer();
+}
+$('#tGo').addEventListener('click',()=>{
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  if(U.t.run){U.t.left=Math.max(0,U.t.end-Date.now());U.t.run=false}
+  else{
+    if(U.t.b===3&&U.t.left===0){U.t.b=0;U.t.left=BLOCKS[0].m*60000}
+    U.t.end=Date.now()+U.t.left;U.t.run=true;U.t.day=curDay();
+  }
+  persistT();drawTimer();
+});
+$('#tSkip').addEventListener('click',()=>{
+  if(U.t.b>=3){U.t.run=false;U.t.left=0}else{U.t.b++;U.t.left=BLOCKS[U.t.b].m*60000;if(U.t.run)U.t.end=Date.now()+U.t.left}
+  persistT();drawTimer();
+});
+$('#tReset').addEventListener('click',()=>{U.t={run:false,b:0,end:0,left:BLOCKS[0].m*60000,day:null};persistT();drawTimer()});
+
+/* ---------- today ---------- */
+function renderToday(){
+  $('#startBanner').hidden=!!S.quiz;
+  const d=D[curDay()-1],weak=weakest(),done=S.done.includes(d.d);
+  const recall=d.d===1?'Settle in: no recall on day 1. Put your phone away and close other tabs.':'From memory, answer yesterday\'s review question: "'+esc(D[d.d-2].r)+'" Then reread your last journal entry.';
+  const blocks=[recall,esc(d.s),esc(d.p),'Answer today\'s question below and save it. Saving marks the day complete.<br><b>'+esc(d.r)+'</b>'];
+  const prev=S.journal.find(j=>j.day===d.d);
+  $('#dayCard').innerHTML=`
+    <div class="dayhead"><h2>Day ${d.d}: ${esc(d.t)}</h2></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 14px"><span class="tag">${CATS[d.c]}</span>${weak.includes(d.c)?'<span class="tag focus">Your weak area</span>':''}${done?'<span class="tag">Completed</span>':''}</div>
+    <div class="blocks">${BLOCKS.map((b,i)=>`<div class="blk" style="border-color:${b.c==='#fffdf7'?'#1d6b47':b.c}"><h3><span>${b.n}</span><span class="muted small">${b.m} min</span></h3><p>${blocks[i]}</p>${i===1?`<p><a href="#library" data-lib="L-${d.c}">Read the full lesson: ${LIBT[d.c]}</a></p>`:''}${i===2?'<p><a href="#drills">Open the drills</a></p>':''}</div>`).join('')}</div>
+    <form class="jform" id="jf">
+      <div><label for="jAns">Your answer to today's question</label><textarea id="jAns">${esc(prev?.ans||'')}</textarea></div>
+      <div><label for="jLeak">A leak or mistake of yours you noticed today</label><input id="jLeak" type="text" value="${esc(prev?.leak||'')}"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="red" type="submit">${prev?'Update entry':'Save & complete day '+d.d}</button>${done?`<button type="button" class="ghost" id="undoDone" style="color:var(--pink);border-color:#c9d3cc">Mark not done</button>`:''}</div>
+    </form>`;
+  $('#strip').innerHTML=D.map(x=>`<button class="${S.done.includes(x.d)?'done ':''}${x.d===d.d?'cur ':''}${weak.includes(x.c)?'f':''}" data-day="${x.d}" aria-label="Day ${x.d}: ${esc(x.t)}${S.done.includes(x.d)?', done':''}">${x.d}</button>`).join('');
+  drawTimer();
+}
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='jf')return;e.preventDefault();
+  const d=curDay(),ans=$('#jAns').value.trim(),leak=$('#jLeak').value.trim();
+  if(!ans){toast('Write an answer first: one line is enough.');$('#jAns').focus();return}
+  const old=S.journal.find(j=>j.day===d);
+  const now=new Date(),date=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  await addJournal({id:old?.id||'d'+d+'-'+Date.now(),day:d,date:old?.date||date,ans,leak,ts:old?.ts||Date.now()});
+  if(!S.done.includes(d))S.done=[...S.done,d].sort((a,b)=>a-b);
+  U.day=null;save();
+  toast(old?'Entry updated.':'Day '+d+' complete. See you tomorrow.');
+  render();
+});
+document.addEventListener('click',e=>{
+  const L=e.target.closest('[data-lib]');
+  if(L){e.preventDefault();location.hash='library';setTimeout(()=>{const d=document.getElementById(L.dataset.lib);if(d){d.open=true;d.scrollIntoView({block:'start'})}},30);return}
+  const b=e.target.closest('[data-day]');
+  if(b){U.day=+b.dataset.day;if(U.view!=='today')location.hash='today';render();window.scrollTo({top:0});return}
+  if(e.target.id==='undoDone'){const d=curDay();S.done=S.done.filter(x=>x!==d);U.day=d;save();render()}
+});
+
+/* ---------- quiz ---------- */
+function renderQuiz(){
+  const el=$('#quiz');
+  if(U.qi<0||U.qi>=Q.length)U.qi=0;
+  const q=Q[U.qi],ans=U.qa[U.qi];
+  const fbk=ans!==undefined?`<div class="fb"><b>${ans===q.a?'Correct.':'Not quite. Best answer: '+esc(q.o[q.a])}</b>${esc(q.e)}</div><div style="margin-top:14px;display:flex;justify-content:flex-end"><button class="red" id="qNext">${U.qi===Q.length-1?'See my results':'Next question'}</button></div>`:'';
+  el.innerHTML=`
+    ${U.qi===0&&ans===undefined?'<p class="note" style="margin-top:0">Answer what you would <b>actually do</b> at your table, not what you think the right answer is. The test is only useful if it shows your real habits.</p>':''}
+    <div class="qmeta"><span>Question ${U.qi+1} of ${Q.length} · ${CATS[q.c]}</span>${U.qi>0||ans!==undefined?'<button class="ghost" id="qRestart" style="min-height:40px;padding:6px 14px;font-size:14px">Start over</button>':''}</div>
+    <div class="prog"><i style="width:${U.qi/Q.length*100}%"></i></div>
+    <div class="paper">
+      <h2 style="font-size:clamp(21px,2.6vw,27px);line-height:1.25">${esc(q.q)}</h2>
+      ${cardsRow('Your hand',q.h,true)}${cardsRow('Board',q.b,true)}
+      <div class="opts">${q.o.map((o,k)=>`<button data-opt="${k}" ${ans!==undefined?'disabled':''} class="${ans!==undefined?(k===q.a?'ok':k===ans?'no':''):''}">${esc(o)}</button>`).join('')}</div>
+      ${fbk}
+    </div>
+    <p class="muted small" style="margin-top:14px">${S.quiz?'Retaking on the same day replaces that day\'s result. On a later day it is added, so you can compare.':'About 15 minutes.'}</p>`;
+}
+function renderResults(){
+  const el=$('#quiz'),r=S.quiz;
+  if(!r){U.qi=0;return renderQuiz()}
+  const p=Math.round(r.total/Q.length*100),weak=weakest();
+  const first=S.hist.length>1?S.hist[0]:null;
+  el.innerHTML=`
+    <div class="paper">
+      <p class="muted small" style="margin:0">Your level, ${esc(r.date)}</p>
+      <div class="level">${esc(levelOf(p))}: ${r.total} of ${Q.length}</div>
+      ${first?`<p>Day-1 score: ${first.total} of ${Q.length}. Change: <b>${r.total-first.total>=0?'+':''}${r.total-first.total}</b>.</p>`:''}
+      <div class="bars">${Object.keys(CATS).map(k=>`<div class="bar${weak.includes(k)?' weak':''}"><span>${CATS[k]}</span><span class="tr"><i style="width:${r.cat[k]/4*100}%"></i></span><em>${r.cat[k]}/4</em></div>`).join('')}</div>
+      <p><b>Your priority areas: ${weak.map(k=>CATS[k]).join(' and ')}.</b> The plan marks those days with a red dot. ${r.cat.br<4?'Bankroll questions are where your own diagnosis is confirmed: week 1 starts there.':'You know the bankroll rules on paper. The work this month is following them, which is why the plan keeps returning to them.'}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><a href="#today" style="text-decoration:none;background:var(--red);color:#fff;border-radius:10px;padding:10px 18px;font-weight:600;min-height:44px;display:inline-flex;align-items:center">Go to today's session</a><button class="ghost" id="qRetake" style="color:var(--pink);border-color:#c9d3cc">Retake the test</button></div>
+    </div>
+    <h3 style="margin:26px 0 10px">Review every question</h3>
+    <div class="jl">${Q.map((q,k)=>{const a=(r.ans||[])[k];return `<article><h3>${a===q.a?'✓':'✗'} ${esc(q.q)}</h3><p class="small" style="margin:0">${a!==q.a&&a!=null?'You chose: '+esc(q.o[a])+'. ':''}Best: <b>${esc(q.o[q.a])}</b>. ${esc(q.e)}</p></article>`}).join('')}</div>`;
+}
+document.addEventListener('click',e=>{
+  const o=e.target.closest('[data-opt]');
+  if(o&&U.view==='test'){U.qa[U.qi]=+o.dataset.opt;renderQuiz();return}
+  if(e.target.id==='qNext'){
+    U.qi++;
+    if(U.qi>=Q.length){
+      const cat={};Object.keys(CATS).forEach(k=>cat[k]=0);let total=0;
+      Q.forEach((q,k)=>{if(U.qa[k]===q.a){cat[q.c]++;total++}});
+      const now=new Date(),date=now.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+      S.quiz={date,total,cat,ans:U.qa.slice()};const h=(S.hist||[]).filter(x=>x.date!==date);S.hist=[...h,{date,total,cat}];
+      U.qa=[];U.qi=0;U.retaking=false;save();render();window.scrollTo({top:0});return;
+    }
+    renderQuiz();window.scrollTo({top:0});return;
+  }
+  if(e.target.id==='qRestart'){U.qa=[];U.qi=0;U.retaking=!!S.quiz;renderQuiz();window.scrollTo({top:0});toast('Test restarted from question 1.');return}
+  if(e.target.id==='qRetake'){U.qa=[];U.qi=0;U.retaking=true;renderQuiz();window.scrollTo({top:0})}
+});
+
+/* ---------- drills ---------- */
+const RK='23456789TJQKA',SU=['♠','♥','♦','♣'];
+function parseRange(str){const set=new Set();for(const t of str.split(/\s+/)){let m;
+  if(m=t.match(/^([2-9TJQKA])\1\+$/)){for(let i=RK.indexOf(m[1]);i<13;i++)set.add(RK[i]+RK[i])}
+  else if(m=t.match(/^([2-9TJQKA])\1$/))set.add(t);
+  else if(m=t.match(/^([2-9TJQKA])([2-9TJQKA])([so])\+$/)){const h=RK.indexOf(m[1]);for(let k=RK.indexOf(m[2]);k<h;k++)set.add(m[1]+RK[k]+m[3])}
+  else if(m=t.match(/^([2-9TJQKA])([2-9TJQKA])([so])$/))set.add(t)}
+  return set}
+const ISO_E=parseRange('77+ ATs+ KJs+ QJs AJo+ KQo');
+const ISO_L=parseRange('77+ A9s+ KTs+ QTs+ JTs ATo+ KTo+ QJo');
+const LIMPB=parseRange('22+ A2s+ K9s+ Q9s+ J9s+ T8s+ 97s+ 86s+ 75s+ 64s+ 54s');
+const POS=[['Early seat (UTG+1)',0],['Middle seat',0],['Cutoff',1],['Button',1]];
+const classify=(k,late)=>(late?ISO_L:ISO_E).has(k)?0:LIMPB.has(k)?1:2;
+function handKey(a,b){let x=RK.indexOf(a[0]),y=RK.indexOf(b[0]);if(x===y)return a[0]+b[0];const s=a[1]===b[1]?'s':'o';return x>y?a[0]+b[0]+s:b[0]+a[0]+s}
+const DR={
+ pre:{name:'Vs limpers',note:'Home-game spot: players have limped in front of you. Raise to isolate (about 4bb + 1bb per limper), limp behind with hands that want a cheap multiway flop, or fold the offsuit junk that makes second-best pairs. Simplified ranges for loose 9-handed games.',
+  gen(){const [pn,late]=POS[Math.floor(Math.random()*POS.length)],lim=1+Math.floor(Math.random()*3);const deck=[];for(const r of RK)for(const s of SU)deck.push([r,s]);let a,b,k;
+    for(let i=0;i<40;i++){shuffle(deck);a=deck[0];b=deck[1];k=handKey(a,b);const lo=Math.min(RK.indexOf(a[0]),RK.indexOf(b[0]));if(classify(k,late)<2||lo>=6||Math.random()<.15)break}
+    if(RK.indexOf(b[0])>RK.indexOf(a[0]))[a,b]=[b,a];
+    return{pn,late,lim,cards:[a[0]+a[1],b[0]+b[1]],k,ok:classify(k,late),size:4+lim}},
+  view(q){return `<p class="muted" style="margin:0">${q.lim} player${q.lim>1?'s':''} limped in front of you</p><div class="seat">${esc(q.pn)}</div>${cardsRow('Your hand',q.cards,true)}<div class="big2" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-dans="0">Raise</button><button data-dans="1">Limp behind</button><button data-dans="2">Fold</button></div>`},
+  fb(q,a){const why=[`${q.k} is strong enough to isolate: raise to about ${q.size}bb (4bb + ${q.lim}) and play it heads-up with the initiative.`,`${q.k} wants a cheap flop against many players: when it hits a set, straight or flush, the callers pay you. Raising bloats a pot that this hand usually loses.`,(q.k.endsWith('s')?`${q.k} is a fold here: even suited, it makes weak top pairs and flushes that aren't the best. In multiway pots those lose big pots. Limp behind with suited aces and suited connectors instead.`:`${q.k} is a fold here: offsuit hands like this make second-best pairs in multiway pots, the most expensive hands in a soft game.`)];return `${a===q.ok?'Correct.':'Wrong.'} ${why[q.ok]}`}},
+ odds:{name:'Pot odds',note:'Needed equity = your call ÷ (pot + their bet + your call). Answer within a few seconds: speed matters at the table.',
+  gen(){const P=(2+Math.floor(Math.random()*30))*10,fs=[.25,.33,.5,.66,.75,1,1.5,2],f=fs[Math.floor(Math.random()*fs.length)],B=Math.max(5,Math.round(P*f/5)*5),c=Math.round(B/(P+2*B)*100);
+    const cand=[Math.round(B/(P+B)*100),Math.round(B/P*100),c+8,c-7,c+15].filter(x=>x>0&&x<100&&Math.abs(x-c)>=4);const opts=[c];for(const x of cand)if(opts.length<4&&opts.every(o=>Math.abs(o-x)>=4))opts.push(x);while(opts.length<4)opts.push(opts[opts.length-1]+6);shuffle(opts);
+    return{P,B,c,opts,ok:opts.indexOf(c)}},
+  view(q){return `<p class="muted" style="margin:0">The pot is</p><div class="stat">${q.P}</div><p style="margin:10px 0 0">Your opponent bets <b>${q.B}</b>. What equity do you need to call?</p><div class="big2">${q.opts.map((o,i)=>`<button data-dans="${i}">${o}%</button>`).join('')}</div>`},
+  fb(q,a){return `${a===q.ok?'Correct.':'Wrong.'} ${q.B} ÷ (${q.P} + ${q.B} + ${q.B}) = ${q.c}%.`}},
+ outs:{name:'Outs & equity',note:'One card to come: about outs × 2. Two cards to come (all-in on the flop): about outs × 4. The answers are exact percentages.',
+  gen(){const D2=[['Flush draw',9],['Open-ended straight draw',8],['Gutshot straight draw',4],['Flush draw + gutshot',12],['Flush draw + open-ended straight draw',15],['Two overcards (to make top pair)',6],['Pocket pair hoping for a set',2],['Two pair hoping for a full house',4],['Open-ended straight draw + one overcard',11]];
+    const [n,o]=D2[Math.floor(Math.random()*D2.length)],two=Math.random()<.5;
+    const c=Math.round((two?1-((47-o)*(46-o))/(47*46):o/46)*100);
+    const cand=[two?Math.round(o/46*100):Math.round((1-((47-o)*(46-o))/(47*46))*100),c+10,c-8,Math.round(c/2),c+18].filter(x=>x>0&&x<100&&Math.abs(x-c)>=4);
+    const opts=[c];for(const x of cand)if(opts.length<4&&opts.every(y=>Math.abs(y-x)>=4))opts.push(x);while(opts.length<4)opts.push(opts[opts.length-1]+5);shuffle(opts);
+    return{n,o,two,c,opts,ok:opts.indexOf(c)}},
+  view(q){return `<p class="muted" style="margin:0">${q.two?'On the flop, all-in: two cards to come':'On the turn: one card to come'}</p><div class="seat">${esc(q.n)}</div><p style="margin:10px 0 0">What is your chance to hit?</p><div class="big2">${q.opts.map((o,i)=>`<button data-dans="${i}">${o}%</button>`).join('')}</div>`},
+  fb(q,a){return `${a===q.ok?'Correct.':'Wrong.'} ${q.o} outs: ${q.two?`about ${q.o} × 4 = ${q.o*4}%, exactly ${q.c}%`:`about ${q.o} × 2 = ${q.o*2}%, exactly ${q.c}%`}.`}}
+};
+function dstat(k){return S.drills[k]||(S.drills[k]={n:0,c:0,streak:0,best:0})}
+function renderDrills(){
+  const k=U.drill,dr=DR[k];
+  document.querySelectorAll('.dtabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===k));
+  if(!U.dq||U.dq.k!==k){U.dq={k,q:dr.gen()};U.dans=null}
+  const q=U.dq.q,a=U.dans;
+  let html=dr.view(q);
+  if(a!=null){html+=`<div class="fb"><b>${esc(dr.fb(q,a))}</b></div><div style="margin-top:12px;display:flex;justify-content:flex-end"><button class="red" id="dNext">Next</button></div>`}
+  $('#drillCard').innerHTML=html;
+  if(a!=null)$('#drillCard').querySelectorAll('[data-dans]').forEach(b=>{b.disabled=true;const i=+b.dataset.dans;if(i===q.ok)b.classList.add('ok');else if(i===a)b.classList.add('no')});
+  const s=dstat(k);
+  $('#drillStats').innerHTML=`<div><span>Accuracy</span><b class="stat">${s.n?pct(s.c,s.n)+'%':'–'}</b></div><div><span>Answered</span><b class="stat">${s.n}</b></div><div><span>Best streak</span><b class="stat">${s.best}</b></div>`;
+  $('#drillNote').textContent=dr.note;
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('.dtabs button');
+  if(t){U.drill=t.dataset.d;U.dq=null;renderDrills();return}
+  const a=e.target.closest('[data-dans]');
+  if(a&&U.dans==null&&U.view==='drills'){U.dans=+a.dataset.dans;const s=dstat(U.drill);s.n++;if(U.dans===U.dq.q.ok){s.c++;s.streak++;s.best=Math.max(s.best,s.streak)}else s.streak=0;save();renderDrills();return}
+  if(e.target.id==='dNext'){U.dq=null;renderDrills();return}
+  if(e.target.id==='drillReset'){S.drills[U.drill]={n:0,c:0,streak:0,best:0};save();renderDrills();toast(DR[U.drill].name+' score reset.')}
+});
+document.addEventListener('keydown',e=>{
+  if(U.view!=='drills'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))return;
+  if(e.key==='Enter'&&U.dans!=null){U.dq=null;renderDrills();e.preventDefault()}
+  else if(/^[1-4]$/.test(e.key)&&U.dans==null){document.querySelector('[data-dans="'+(+e.key-1)+'"]')?.click()}
+});
+
+/* ---------- bankroll ---------- */
+const BIS=[1,2,5,10,20,25,50,100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000,100000];
+const FMT={cash:{n:'Cash & home games',cons:30,std:20,stop:3},mtt:{n:'Tournaments',cons:200,std:100,stop:4}};
+function bk(f){const F=FMT[f],n=S.risk==='std'?F.std:F.cons,br=+S.br||0,max=br/n;const bi=BIS.filter(x=>x<=max).pop()||0;const nxt=BIS.find(x=>x>bi)||1;return{F,n,br,bi,nxt,up:nxt*n,down:bi*n,stop:bi*F.stop}}
+function renderBankroll(){
+  if(document.activeElement?.id!=='br')$('#br').value=S.br;
+  if(document.activeElement?.id!=='cur')$('#cur').value=S.cur;
+  $('#risk').value=S.risk;
+  $('#fmts').innerHTML=['cash','mtt'].map(f=>{const r=bk(f);
+    if(!r.bi)return `<div class="paper"><h3 style="font-size:22px">${r.F.n}</h3><p style="margin-top:10px">With ${esc(money(r.br))}, there is no buy-in small enough for ${r.n} buy-ins. Use the break to rebuild: add money only from income you won't miss, or start with freerolls.</p></div>`;
+    const hi=Math.max(r.up,r.br)*1.08,P=v=>Math.min(100,v/hi*100);
+    return `<div class="paper"><h3 style="font-size:22px">${r.F.n}</h3>
+     <div class="kv">
+      <div><span>${f==='cash'?'Max buy-in (100 big blinds)':'Max tournament buy-in'}</span><b>${esc(money(r.bi))}</b></div>
+      <div><span>${f==='cash'?'Big blind at that stake':'Buy-ins in your bankroll'}</span><b>${f==='cash'?esc(money(r.bi/100)):Math.floor(r.br/r.bi)}</b></div>
+      <div class="hot"><span>${f==='cash'?'Stop-loss per session':'Daily loss limit'}</span><b>${esc(money(r.stop))}</b></div>
+      <div><span>Rule</span><b>${r.n} buy-ins</b></div>
+     </div>
+     <div class="scale" aria-label="Bankroll scale">
+      <div class="z" style="left:0;width:${P(r.down)}%;background:#f3b3b3;border-radius:7px 0 0 7px"></div>
+      <div class="z" style="left:${P(r.down)}%;width:${P(r.up)-P(r.down)}%;background:#bfe3cd"></div>
+      <div class="z" style="left:${P(r.up)}%;width:${100-P(r.up)}%;background:#f8e3a0;border-radius:0 7px 7px 0"></div>
+      <div class="mk${P(r.down)>60?' rt':''}" style="left:${P(r.down)}%">Step down below<br><b>${esc(money(r.down))}</b></div>
+      <div class="mk rt" style="left:${P(r.up)}%">Move up at<br><b>${esc(money(r.up))}</b></div>
+      <div class="you" style="left:${P(r.br)}%" title="Your bankroll"></div>
+     </div>
+     <p class="muted small" style="margin:0">Red chip below the bar: your bankroll (${esc(money(r.br))}). Move up to ${esc(money(r.nxt))} buy-ins at ${esc(money(r.up))}.</p></div>`}).join('');
+  const c=bk('cash'),m=bk('mtt');
+  const R=[
+    c.bi?`Cash: play games with a buy-in of ${money(c.bi)} or less (big blind ${money(c.bi/100)}).`:'Cash: rebuild the bankroll before playing.',
+    m.bi?`Tournaments: buy-ins of ${money(m.bi)} or less, and only when I have time to finish them.`:'Tournaments: rebuild the bankroll before playing.',
+    `Stop-loss: I quit the session when I'm down ${money(c.stop)} in cash, or ${money(m.stop)} in tournaments for the day. No exceptions, no "one more".`,
+    `I move up only when my bankroll reaches ${money(c.up)} (cash) or ${money(m.up)} (tournaments). A shot at a higher stake gets 2 buy-ins at most, then I move back down.`,
+    `I step down as soon as my bankroll drops below ${money(c.down)} (cash) or ${money(m.down)} (tournaments).`,
+    `Home games: I bring only my stop-loss (${money(c.stop)}) in cash, I count rebuys toward it, and I never borrow or lend at the table.`,
+    'I only join games whose buy-in fits my rule. If the game gets bigger, I leave instead of following it.',
+    'I never deposit or top up to chase losses. Additions are planned once a month, from money I can afford to lose.',
+    'I quit at tilt 4 of 5, or when my 45 minutes are up, whichever comes first.'];
+  $('#rules').innerHTML=R.map(x=>`<li><span>${esc(x)}</span></li>`).join('');
+  U.rulesText=R.map((x,i)=>(i+1)+'. '+x).join('\n');
+}
+let brt=0;
+$('#br').addEventListener('input',e=>{S.br=Math.max(0,+e.target.value||0);clearTimeout(brt);brt=setTimeout(()=>{save();renderBankroll();renderChips()},250)});
+$('#cur').addEventListener('input',e=>{S.cur=e.target.value.trim().slice(0,4);save();renderBankroll();renderChips()});
+$('#risk').addEventListener('change',e=>{S.risk=e.target.value;save();renderBankroll();renderChips()});
+$('#copyRules').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('My poker bankroll rules\n'+U.rulesText);toast('Rules copied. Paste them somewhere you\'ll see before every session.')}catch(e){toast('Copy was blocked: select the rules and copy them by hand.')}});
+
+/* ---------- plan ---------- */
+function renderPlan(){
+  const weak=weakest();
+  $('#weeks').innerHTML=WEEKS.map(([t,a,b])=>`<div class="week"><h3>${t}</h3><div class="days">${D.slice(a-1,b).map(x=>`<button data-day="${x.d}" class="${S.done.includes(x.d)?'done':''}"><b>${x.d}</b><span>${esc(x.t)}<br><small>${CATS[x.c]}</small></span>${weak.includes(x.c)?'<span class="tag focus" style="font-size:12px">Focus</span>':S.done.includes(x.d)?'<span>✓</span>':''}</button>`).join('')}</div></div>`).join('');
+  const js=[...S.journal].sort((a,b)=>b.day-a.day);
+  $('#journal').innerHTML=js.length?js.map(j=>`<article><h3>Day ${j.day}: ${esc(D[j.day-1]?.t)}</h3><p class="small muted" style="margin:0 0 4px">${esc(j.date)} · ${esc(D[j.day-1]?.r)}</p><p style="margin:0">${esc(j.ans)}</p>${j.leak?`<p class="small" style="margin:6px 0 0"><b>Leak:</b> ${esc(j.leak)}</p>`:''}</article>`).join(''):'<p class="muted">No entries yet. Each day\'s journal block adds one here.</p>';
+}
+addEventListener('claude:export',e=>e.detail?.setRows?.('#journal',[...S.journal].sort((a,b)=>a.day-b.day).map(j=>({Day:String(j.day),Date:j.date,Topic:D[j.day-1]?.t||'',Question:D[j.day-1]?.r||'',Answer:j.ans,Leak:j.leak||''}))));
+
+let rArm=0;
+$('#resetBtn').addEventListener('click',async()=>{
+  const b=$('#resetBtn');
+  if(!rArm){rArm=setTimeout(()=>{rArm=0;b.textContent='Reset progress';b.classList.replace('red','ghost')},5000);b.textContent='Click again to reset';b.classList.replace('ghost','red');return}
+  clearTimeout(rArm);rArm=0;b.textContent='Reset progress';b.classList.replace('red','ghost');
+  resetProgress(S);await wipeJournalDB();save();render();toast('Progress reset. Your test results are kept.');
+});
+/* ---------- routing & render ---------- */
+const VIEWS=['today','test','drills','bankroll','plan','library'];
+function route(){const h=location.hash.slice(1);U.view=VIEWS.includes(h)?h:'today';render()}
+function render(){
+  VIEWS.forEach(v=>{$('#v-'+v).hidden=v!==U.view});
+  document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+U.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  renderChips();
+  if(U.view==='today')renderToday();
+  if(U.view==='test'){if(S.quiz&&!U.retaking&&!U.qa.length)renderResults();else renderQuiz()}
+  if(U.view==='drills')renderDrills();
+  if(U.view==='bankroll')renderBankroll();
+  if(U.view==='plan')renderPlan();
+}
+addEventListener('hashchange',route);
+
+function start(data){
+  const saved=lsGet(LS);if(saved)Object.assign(S,saved);
+  const t=lsGet(LS+'t');if(t&&typeof t.b==='number')U.t=t;
+  if(data&&data.U){const k=data.U;Object.assign(U,{qi:k.qi??U.qi,qa:k.qa||[],day:k.day??null,drill:k.drill||'pre',dq:k.dq||null,dans:k.dans??null,retaking:k.retaking});if(k.t)U.t=k.t}
+  if((S.rv||0)<RV)resetProgress(S);
+  buildRing();route();
+  if(data&&data.draft){const a=$('#jAns'),l=$('#jLeak');if(a&&data.draft.a)a.value=data.draft.a;if(l&&data.draft.l)l.value=data.draft.l}
+  setInterval(tick,250);
+  window.claude?.hot?.snapshot?.(()=>({U:{qi:U.qi,qa:U.qa,day:U.day,drill:U.drill,dq:U.dq,dans:U.dans,t:U.t,retaking:U.retaking},draft:{a:$('#jAns')?.value||'',l:$('#jLeak')?.value||''}}));
+  initDB();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
